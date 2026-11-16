@@ -7,6 +7,14 @@ df["compressionRate"] = df["original"] / df["compressed"]
 df["percentReduction"] = (df["original"] - df["compressed"]) / df["original"]
 df["bitsPerChar"] = df["compressed"] / df["original"]
 
+df["extension"] = df["extension"].fillna("sem ext.")
+
+print(df.info())
+
+#print(df.mean(numeric_only=True))
+#print(df.median(numeric_only=True))
+#print(df.mode())
+print(df)
 
 # Determine plot limits based on maximum file size
 max_size = df["compressed"].max()
@@ -50,3 +58,32 @@ plt.ylabel("Redução percentual")
 
 
 plt.show()
+
+plt.figure(figsize=(8, 8))
+
+plt.subplot(1, 3, 1)
+sns.histplot(df, x="original", bins=20)
+plt.title("Distribuição dos arquivos por tamanho")
+plt.xlabel('Tamanho do arquivo em megabytes (1e6 bytes)')
+plt.ylabel('Contagem')
+
+plt.subplot(1, 3, 2)
+ax = sns.countplot(df, x="extension", edgecolor='black')
+for container in ax.containers:
+    ax.bar_label(container)
+plt.title("Distribuição dos arquivos por extensão")
+plt.xlabel('Extensão do arquivo')
+plt.ylabel('Contagem')
+plt.tick_params(axis='x', labelrotation=45)
+
+plt.subplot(1, 3, 3)
+ax = sns.barplot(df, x="extension", y="original", estimator="mean", edgecolor='black', errorbar=None)
+#for container in ax.containers:
+#    ax.bar_label(container, rotation=45, padding=5)
+plt.title("Tamanho médio dos arquivos por extensão")
+plt.xlabel('Extensão do arquivo')
+plt.ylabel('Tamanho médio')
+plt.tick_params(axis='x', labelrotation=45)
+
+plt.show()
+

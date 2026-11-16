@@ -1,5 +1,5 @@
 OBJ = main.o tree.o pq.o table.o bitstream.o header_io.o lz77/lz77.o
-CFLAGS = -g
+CFLAGS = -g -O3
 
 compression-tool : $(OBJ)
 	cc $(OBJ) -o $@

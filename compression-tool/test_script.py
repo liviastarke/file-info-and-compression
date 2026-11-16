@@ -11,11 +11,13 @@ import seaborn as sns
 folder = Path("./test-files") # substitute by your directory path
 
 lines = []
-metrics = {"original":[], "compressed":[], "timeCompression":[], "timeDecompression":[]}
+metrics = {"filename":[], "extension":[], "original":[], "compressed":[], "timeCompression":[], "timeDecompression":[]}
 for file in folder.iterdir():
     if file.is_file():
         # File Name
         lines.append(file.name)
+        metrics["filename"].append(file.stem)
+        metrics["extension"].append(file.suffix)
 
         # Compression command return code and time
         start_time = time.perf_counter() # Record the start time
@@ -69,35 +71,36 @@ if pd.isna(max_size):
 plt.figure(figsize=(8, 8))
 plt.suptitle("OLIVE command line compression tool - metrics")
 
-plt.subplot(2, 2, 1)
+#plt.subplot(2, 2, 1)
 sns.regplot(df, x="original", y="timeCompression", label="Compression times")
 sns.regplot(df, x="original", y="timeDecompression", label="Decompression times")
 plt.title("Compression and decompression times in function of original file size")
 plt.xlabel("Original file size")
 plt.ylabel("Execution time")
 plt.legend()
+plt.show()
 
-plt.subplot(2, 2, 2)
+#plt.subplot(2, 2, 2)
+sns.lmplot(df, x="original", y="compressed", hue="extension")
 plt.title("File sizes before and after OLIVE compression (Seaborn plot)")
-sns.regplot(df, x="original", y="compressed", label="Test files")
 plt.xlabel("Original file sizes")
 plt.ylabel("Compressed file sizes")
 plt.plot([0, max_size], [0, max_size], color='red', linestyle='dashed', label="Reference line representing no change in file size")
 plt.legend()
+plt.show()
 
-plt.subplot(2, 2, 3)
+#plt.subplot(2, 2, 3)
+sns.lmplot(df, x="original", y="compressionRate", hue="extension")
 plt.title("OLIVE Compression Rates in function of Original File Size (Seaborn plot)")
-sns.regplot(df, x="original", y="compressionRate", label="Test files")
 plt.xlabel("Original file sizes")
 plt.ylabel("Compression rate")
+plt.show()
 
-plt.subplot(2, 2, 4)
+#plt.subplot(2, 2, 4)
+sns.lmplot(df, x="original", y="percentReduction", hue="extension")
 plt.title("OLIVE Percent File Size Reduction in function of Original File Size (Seaborn plot)")
-sns.regplot(df, x="original", y="percentReduction", label="Test files")
 plt.xlabel("Original file sizes")
 plt.ylabel("Percent Reduction")
-
-
 plt.show()
 
 df.to_csv("test-files/compression-metrics.csv")
